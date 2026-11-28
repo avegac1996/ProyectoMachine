@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es" data-tema="oscuro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>UPSonify · Encuentra tu canción</title>
+  <meta name="description" content="Busca canciones por su letra, título o artista y descubre recomendaciones similares.">
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/estilos.css">
+  <script>
+    // aplicamos el tema guardado antes de dibujar la pagina para que no parpadee
+    (function () {
+      var guardado = localStorage.getItem('tema');
+      var oscuro = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.tema = guardado || (oscuro ? 'oscuro' : 'claro');
+    })();
+  </script>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-nota" viewBox="0 0 24 24"><path fill="currentColor" d="M9 3.5v11.1A3.5 3.5 0 1 0 11 17.7V8.3l8-2v6.3a3.5 3.5 0 1 0 2 3.1V1.5z"/></symbol>
+  <symbol id="i-buscar" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm9 16-4-4"/></symbol>
+  <symbol id="i-biblioteca" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 4v16M9 4v16M14 5l5 15"/></symbol>
+  <symbol id="i-mas" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></symbol>
+  <symbol id="i-sol" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></symbol>
+  <symbol id="i-luna" viewBox="0 0 24 24"><path fill="currentColor" d="M20.7 14.6A8.5 8.5 0 0 1 9.4 3.3 9 9 0 1 0 20.7 14.6z"/></symbol>
+  <symbol id="i-cerrar" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-basura" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="i-flecha" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7"/></symbol>
+  <symbol id="i-chispa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"/></symbol>
+</svg>
+
+<div class="app">
+
+  <!-- Barra lateral (escritorio) -->
+  <aside class="lateral">
+    <a class="marca" href="#" data-ir="buscar">
+      <img src="/static/logo.svg" alt="" width="40" height="40">
+      <span>UP<b>Sonify</b></span>
+    </a>
+
+    <nav class="menu">
+      <button class="menu-item activo" data-vista="buscar"><svg><use href="#i-buscar"/></svg>Buscar</button>
+      <button class="menu-item" data-vista="catalogo"><svg><use href="#i-biblioteca"/></svg>Tu biblioteca</button>
+      <button class="menu-item" data-vista="agregar"><svg><use href="#i-mas"/></svg>Agregar canciones</button>
+    </nav>
+
+    <div class="tarjeta-estado" id="tarjeta-estado">
+      <div class="ecualizador" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="cifra" id="cifra-canciones">—</div>
+      <div class="cifra-texto">canciones en la biblioteca</div>
+      <div class="idiomas">
+        <div class="idiomas-barra"><span id="barra-es"></span></div>
+        <div class="idiomas-leyenda"><span><i class="punto es"></i><b id="num-es">0</b> español</span><span><i class="punto en"></i><b id="num-en">0</b> inglés</span></div>
+      </div>
+      <div class="cifra-pie"><b id="num-terminos">0</b> términos en el modelo</div>
+    </div>
+
+    <button class="boton-tema" data-cambiar-tema>
+      <svg class="icono-sol"><use href="#i-sol"/></svg><svg class="icono-luna"><use href="#i-luna"/></svg>
+      <span class="texto-tema">Cambiar tema</span>
+    </button>
+  </aside>
+
+  <!-- Barra superior (celular) -->
+  <header class="superior">
+    <a class="marca" href="#" data-ir="buscar">
+      <img src="/static/logo.svg" alt="" width="32" height="32">
+      <span>UP<b>Sonify</b></span>
+    </a>
+    <button class="boton-redondo" data-cambiar-tema aria-label="Cambiar tema">
+      <svg class="icono-sol"><use href="#i-sol"/></svg><svg class="icono-luna"><use href="#i-luna"/></svg>
+    </button>
+  </header>
+
+  <main class="contenido">
+
+    <!-- BUSCAR -->
+    <section class="vista activa" id="vista-buscar">
+      <div class="portada" id="portada">
+        <div class="portada-fondo" aria-hidden="true"></div>
+        <p class="sobretitulo"><svg><use href="#i-chispa"/></svg> Búsqueda inteligente por letra</p>
+        <h1>¿Qué canción tienes <span class="degradado">en la cabeza?</span></h1>
+        <p class="bajada">Escribe un verso, el título o el artista. Te mostramos las 10 canciones que más se parecen y, para cada una, tres que te pueden gustar.</p>
+
+        <form class="buscador" id="form-buscar" role="search">
+          <svg class="buscador-lupa"><use href="#i-buscar"/></svg>
+          <input id="consulta" type="search" placeholder="Ej.: look at the stars…" autocomplete="off" aria-label="Buscar canciones">
+          <div class="voz">
+            <button type="button" class="boton-mic" id="microfono" aria-label="Buscar por voz" title="Buscar por voz">
+              <svg><use href="#i-mic"/></svg>
+            </button>
+            <select id="idioma-voz" aria-label="Idioma del micrófono">
+              <option value="es-EC">ES</option>
+              <option value="en-US">EN</option>
+            </select>
+          </div>
+          <button type="submit" class="boton-principal">Buscar</button>
+        </form>
+
+        <div class="sugerencias" id="sugerencias">
+          <span>Prueba:</span>
+          <button type="button" class="chip">la camisa negra</button>
+          <button type="button" class="chip">corazón partido</button>
+          <button type="button" class="chip">look at the stars</button>
+          <button type="button" class="chip">ojalá que llueva café</button>
+          <button type="button" class="chip">i will always love you</button>
+        </div>
+      </div>
+
+      <div class="escuchando" id="escuchando" hidden>
+        <div class="ondas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <p>Te estamos escuchando… canta o reproduce un fragmento</p>
+      </div>
+
+      <div class="info-busqueda" id="info-busqueda"></div>
+      <div class="resultados" id="resultados"></div>
+    </section>
+
+    <!-- CATALOGO -->
+    <section class="vista" id="vista-catalogo">
+      <div class="cabecera-vista">
+        <div>
+          <h2>Tu biblioteca</h2>
+          <p class="bajada" id="cuenta-catalogo">Cargando canciones…</p>
+        </div>
+        <button class="boton-principal" data-ir="agregar"><svg><use href="#i-mas"/></svg>Agregar</button>
+      </div>
+
+      <div class="filtros">
+        <div class="campo-filtro">
+          <svg><use href="#i-buscar"/></svg>
+          <input id="filtro" type="search" placeholder="Filtrar por título o artista" aria-label="Filtrar canciones">
+        </div>
+        <div class="segmentos" id="filtro-idioma" role="group" aria-label="Idioma">
+          <button class="segmento activo" data-idioma="">Todas</button>
+          <button class="segmento" data-idioma="es">Español</button>
+          <button class="segmento" data-idioma="en">Inglés</button>
+        </div>
+        <select id="orden" aria-label="Ordenar">
+          <option value="titulo">Título A-Z</option>
+          <option value="artista">Artista A-Z</option>
+          <option value="id">Agregadas recientemente</option>
+        </select>
+      </div>
+
+      <div class="rejilla" id="lista-canciones"></div>
+    </section>
+
+    <!-- AGREGAR -->
+    <section class="vista" id="vista-agregar">
+      <div class="cabecera-vista">
+        <div>
+          <h2>Agregar canciones</h2>
+          <p class="bajada">Cada canción nueva entra al modelo al instante y ya aparece en las búsquedas.</p>
+        </div>
+      </div>
+
+      <div class="dos-columnas">
+        <div class="panel">
+          <div class="panel-titulo"><span class="numero">1</span><div><h3>Búscala en LRCLIB</h3><p>Base pública de letras. Agrégala con un clic.</p></div></div>
+          <form class="buscador compacto" id="form-lrclib">
+            <svg class="buscador-lupa"><use href="#i-buscar"/></svg>
+            <input id="consulta-lrclib" type="search" placeholder="Ej.: Soda Stereo Signos" autocomplete="off" aria-label="Buscar en LRCLIB">
+            <button type="submit" class="boton-principal">Buscar</button>
+          </form>
+          <div id="resultados-lrclib" class="candidatos"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-titulo"><span class="numero">2</span><div><h3>O escríbela a mano</h3><p>Si dejas la letra vacía, la buscamos por ti.</p></div></div>
+          <form id="form-agregar" class="formulario">
+            <div class="fila">
+              <label>Título <input name="titulo" required placeholder="Nombre de la canción"></label>
+              <label>Artista <input name="artista" required placeholder="Quién la canta"></label>
+            </div>
+            <label>Álbum <span class="opcional">opcional</span><input name="album" placeholder="Nombre del álbum"></label>
+            <label>Letra <span class="opcional">opcional</span><textarea name="letra" rows="8" placeholder="Pega aquí la letra"></textarea></label>
+            <button type="submit" class="boton-principal ancho">Agregar a la biblioteca</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <footer class="pie">UPSonify · Proyecto de Aprendizaje Automático · Universidad Politécnica Salesiana</footer>
+  </main>
+
+  <!-- Navegacion inferior (celular) -->
+  <nav class="inferior">
+    <button class="inferior-item activo" data-vista="buscar"><svg><use href="#i-buscar"/></svg>Buscar</button>
+    <button class="inferior-item" data-vista="catalogo"><svg><use href="#i-biblioteca"/></svg>Biblioteca</button>
+    <button class="inferior-item" data-vista="agregar"><svg><use href="#i-mas"/></svg>Agregar</button>
+  </nav>
+</div>
+
+<!-- Ventana con la letra completa -->
+<div class="fondo-modal" id="modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-modal">
+    <button class="boton-redondo cerrar" id="cerrar-modal" aria-label="Cerrar"><svg><use href="#i-cerrar"/></svg></button>
+    <div id="contenido-modal"></div>
+  </div>
+</div>
+
+<div class="aviso" id="aviso" role="status" hidden></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
